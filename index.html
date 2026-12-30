@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en"
+  ><head
+    ><meta charset="utf-8" /><meta name="author" content="vbqu" /><meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    /><meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';img-src blob: data:"
+    /><title>GridQuill</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        --ink: #17232b;
+        --ac: #ffcd85;
+        margin: 0;
+        color: var(--ink);
+        font: 16px/1.5 system-ui;
+        background: #f6f6f2;
+      }
+      main {
+        width: min(1100px, 93%);
+        margin: auto;
+      }
+      header,
+      footer,
+      .line {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+        padding: 24px 0;
+      }
+      header {
+        border-bottom: 1px solid #d5dad8;
+        font-size: 21px;
+        font-weight: 750;
+        letter-spacing: -0.7px;
+      }
+      b {
+        background: var(--ac);
+        display: inline-block;
+        text-align: center;
+        border-radius: 10px;
+        font: 700 19px/40px monospace;
+        min-width: 40px;
+        margin-right: 10px;
+      }
+      small,
+      footer,
+      p {
+        color: #56636a;
+        font-weight: 400;
+        letter-spacing: normal;
+      }
+      small,
+      footer {
+        font-size: 14px;
+      }
+      h1 {
+        font-size: clamp(34px, 5vw, 58px);
+        letter-spacing: -0.055em;
+        line-height: 1.04;
+        margin: 40px 0 12px;
+      }
+      p {
+        margin: 0 0 28px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      article {
+        min-width: 0;
+        background: white;
+        border-radius: 18px;
+        padding: 24px;
+        border: 1px solid #dfe1dd;
+      }
+      article:last-child {
+        background: var(--ink);
+        color: white;
+      }
+      article:last-child small {
+        color: #c6d1d6;
+      }
+      h2 {
+        font-size: 18px;
+        letter-spacing: -0.4px;
+        margin: 0 0 16px;
+      }
+      .line {
+        justify-content: space-between;
+        margin: 12px 0;
+      }
+      input,
+      select,
+      button,
+      textarea {
+        color: inherit;
+        background: transparent;
+        font: inherit;
+        border: 1px solid #bcc6c9;
+        padding: 10px 12px;
+        max-width: 100%;
+        border-radius: 8px;
+        min-width: 0;
+      }
+      button {
+        cursor: pointer;
+        background: var(--ac);
+        color: #152329;
+        font-size: 14px;
+        font-weight: 650;
+        border-color: transparent;
+      }
+      button:hover {
+        filter: brightness(0.93);
+      }
+      button:disabled {
+        opacity: 0.55;
+      }
+      textarea {
+        width: 100%;
+        height: 280px;
+        resize: vertical;
+        display: block;
+        white-space: pre;
+        tab-size: 3;
+      }
+      textarea,
+      code {
+        font:
+          14px/1.65 ui-monospace,
+          monospace;
+      }
+      textarea[readonly] {
+        background: #0d1920;
+        border-color: #37454f;
+        color: var(--ac);
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        margin: 12px 0;
+        font-size: 14px;
+      }
+      label input:not([type="checkbox"]),
+      select {
+        display: block;
+        width: 100%;
+        margin-top: 5px;
+        font-weight: 400;
+      }
+      .big {
+        font-size: clamp(30px, 4vw, 47px);
+        font-weight: 750;
+        letter-spacing: -0.05em;
+        color: var(--ac);
+      }
+      #status {
+        color: #96341b;
+        overflow-wrap: anywhere;
+      }
+      #status:not(:empty) {
+        padding: 12px 0;
+      }
+      canvas {
+        width: 100%;
+        max-height: 300px;
+        object-fit: contain;
+      }
+      @media (max-width: 780px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        article {
+          padding: 16px;
+        }
+        header {
+          font-size: 18px;
+        }
+        h1 {
+          margin-top: 28px;
+        }
+        textarea {
+          height: 210px;
+        }
+      }
+    </style></head
+  >
+  <body
+    ><main
+      ><header
+        ><span><b>▦</b>GridQuill</span
+        ><small>● &nbsp; Offline workspace</small></header
+      >
+      <h1>From spreadsheet to README.</h1
+      ><p
+        >Paste tab-separated cells and get a Markdown table with aligned
+        columns.</p
+      >
+      <div class="grid"
+        ><article
+          ><h2>Spreadsheet cells</h2
+          ><textarea id="src" spellcheck="false" aria-label="Input cells">
+Feature	Free	Team
+Collaborators	2	12
+Storage	5 GB	80 GB
+Export	CSV	CSV | JSON
+Offline	Yes	Yes</textarea
+          ><div class="line"
+            ><select id="sep" aria-label="Separator" style="width: auto"
+              ><option>Tabs</option
+              ><option>Commas</option
+              ><option>Semicolons</option></select
+            ><label
+              ><input id="header" type="checkbox" checked /> First row is
+              header</label
+            ></div
+          ><div id="align"></div
+        ></article>
+        <article
+          ><h2>GitHub Markdown</h2
+          ><textarea
+            id="out"
+            readonly
+            aria-label="Output"
+            spellcheck="false"
+          ></textarea
+          ><div class="line"
+            ><button id="copy">Copy</button
+            ><button id="save">Download .md</button></div
+          ><small id="stats"></small></article></div
+      ><div role="status" id="status"></div>
+      <footer
+        ><span>GridQuill &nbsp; / &nbsp; by vbqu</span
+        ><span>Local processing · MIT license</span></footer
+      ></main
+    >
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      function notice(message = "") {
+        $("status").textContent = message;
+      }
+      function download(blob, name) {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = name;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      }
+      if ($("out")) {
+        $("copy").onclick = async () => {
+          try {
+            await navigator.clipboard.writeText($("out").value);
+            notice("Copied.");
+          } catch {
+            $("out").select();
+            notice("Press Ctrl+C or Command+C to copy.");
+          }
+        };
+        $("save").onclick = () =>
+          download(
+            new Blob([$("out").value], { type: "text/plain;charset=utf-8" }),
+            "table.md",
+          );
+      }
+      function output(value) {
+        $("out").value = value;
+        $("save").disabled = $("copy").disabled = !value;
+      }
+      function parse(text, sep) {
+        const rows = [],
+          row = [];
+        let cell = "",
+          quoted = false,
+          end = false;
+        function push() {
+          row.push(cell);
+          cell = "";
+          end = false;
+        }
+        for (let i = 0; i < text.length; i++) {
+          const c = text[i];
+          if (quoted) {
+            if (c !== '"') cell += c;
+            else if (text[i + 1] === '"') {
+              cell += '"';
+              i++;
+            } else {
+              quoted = false;
+              end = true;
+            }
+          } else if (c === sep) push();
+          else if (c === "\n") {
+            push();
+            rows.push(row.splice(0));
+          } else if (end) throw Error("Unexpected text after a closing quote.");
+          else if (c === '"' && !cell) quoted = true;
+          else cell += c;
+        }
+        if (quoted) throw Error("Close the quoted cell to continue.");
+        if (cell || row.length || end) {
+          push();
+          rows.push(row);
+        }
+        return rows;
+      }
+      let align = [];
+      function run() {
+        notice();
+        $("stats").textContent = "";
+        try {
+          const text = $("src").value;
+          if (text.length > 200000) throw Error("Paste a smaller table.");
+          const rows = parse(text, ["\t", ",", ";"][$("sep").selectedIndex]);
+          const width = rows.reduce((n, r) => Math.max(n, r.length), 0);
+          if (!width || width > 50 || rows.length * width > 25000)
+            throw Error("Use 1–50 columns and up to 25,000 cells.");
+          if (!$("header").checked)
+            rows.unshift(
+              Array.from({ length: width }, (_, i) => "Column " + (i + 1)),
+            );
+          const cols = Array.from({ length: width }, (_, i) => i);
+          if ($("align").children.length !== width) {
+            $("align").replaceChildren();
+            for (const i of cols) {
+              const s = document.createElement("select");
+              s.setAttribute("aria-label", "Alignment " + (i + 1));
+              for (const option of ["Left", "Center", "Right"])
+                s.add(new Option("Column " + (i + 1) + " · " + option));
+              s.selectedIndex = align[i] || 0;
+              s.onchange = () => {
+                align[i] = s.selectedIndex;
+                run();
+              };
+              $("align").append(s);
+            }
+          }
+          const escape = (s) =>
+            s
+              .trim()
+              .replaceAll("&", "&amp;")
+              .replaceAll("<", "&lt;")
+              .replaceAll("\\", "\\\\")
+              .replaceAll("|", "\\|")
+              .replaceAll("\n", "<br>");
+          const lines = rows.map(
+            (row) =>
+              "| " + cols.map((i) => escape(row[i] || "")).join(" | ") + " |",
+          );
+          lines.splice(
+            1,
+            0,
+            "| " +
+              cols
+                .map((i) => [":---", ":---:", "---:"][align[i] || 0])
+                .join(" | ") +
+              " |",
+          );
+          output(lines.join("\n") + "\n");
+          $("stats").textContent =
+            rows.length - 1 + " data rows × " + width + " columns";
+        } catch (e) {
+          output("");
+          notice(e.message);
+        }
+      }
+      $("src").oninput = $("sep").onchange = $("header").onchange = run;
+      run();
+    </script></body
+  ></html
+>
