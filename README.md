@@ -1,8 +1,8 @@
-# GridQuill
+# Spreadsheet to Markdown · GridQuill
 
 **From spreadsheet to README.** Paste tab-separated cells and get a Markdown table with aligned columns.
 
-[Download ZIP](https://github.com/vbqu/GridQuill/archive/refs/heads/main.zip) · [MIT](LICENSE) · Built by [vbqu](https://github.com/vbqu)
+[Download ZIP](https://github.com/vbqu/spreadsheet-to-markdown/archive/refs/heads/main.zip) · [MIT](LICENSE) · Built by [vbqu](https://github.com/vbqu)
 
 ![GridQuill in a Chromium browser](preview.png)
 
